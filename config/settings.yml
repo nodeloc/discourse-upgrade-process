@@ -1,0 +1,4 @@
+plugins:
+  upgrade_process_enabled:
+    default: true
+    client: true

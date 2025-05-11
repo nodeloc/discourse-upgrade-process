@@ -1,0 +1,12 @@
+en:
+  upgrade_process:
+    topics_entered: "Topics entered: %{count}/%{required}"
+    posts_read: "Posts read: %{count}/%{required}"
+    time_read: "Minutes read: %{count}/%{required}"
+    days_visited: "Days visited: %{count}/%{required}"
+    likes_received: "Likes received: %{count}/%{required}"
+    likes_given: "Likes given: %{count}/%{required}"
+    topic_reply_count: "Topics replied to: %{count}/%{required}"
+    topics_replied_to: "Topics replied to: %{count}/%{required}"
+    topics_viewed: "Topics viewed: %{count}/%{required}"
+    posts_read: "Posts read: %{count}/%{required}"
