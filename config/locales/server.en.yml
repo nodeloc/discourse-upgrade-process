@@ -10,3 +10,9 @@ en:
     topics_replied_to: "Topics replied to: %{count}/%{required}"
     topics_viewed: "Topics viewed: %{count}/%{required}"
     posts_read: "Posts read: %{count}/%{required}"
+    names:
+      newuser: "new user"
+      basic: "basic user"
+      member: "member"
+      regular: "regular"
+      leader: "leader"

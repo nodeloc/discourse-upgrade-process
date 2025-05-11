@@ -10,3 +10,9 @@ zh_CN:
     topics_replied_to: "回复的话题数：%{count}/%{required}"
     topics_viewed: "浏览的话题数：%{count}/%{required}"
     posts_read: "阅读的帖子数：%{count}/%{required}"
+    names:
+      newuser: "青铜会员"
+      basic: "白银会员"
+      member: "黄金会员"
+      regular: "钻石会员"
+      leader: "王者会员"
