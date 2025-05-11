@@ -44,7 +44,7 @@ module DiscourseUpgradeProcess
           "unknown"
         end
 
-      next_level_name = I18n.t("trust_levels.names.#{level_key}")
+      next_level_name = I18n.t("upgrade_process.names.#{level_key}")
 
       requirements = upgrade_requirements(user, current_level, next_level)
       render json: requirements.merge(next_level_name: next_level_name)

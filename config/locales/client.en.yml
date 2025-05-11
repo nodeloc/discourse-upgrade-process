@@ -22,3 +22,9 @@ en:
       max_flagged_by_users: "Maximum users who flagged: %{count}/%{required}"
       likes_received_users: "Likes from unique users: %{count}/%{required}"
       likes_received_days: "Days received likes: %{count}/%{required}"
+      names:
+        newuser: "new user"
+        basic: "basic user"
+        member: "member"
+        regular: "regular"
+        leader: "leader"

@@ -3,7 +3,7 @@ zh_CN:
     upgrade_process:
       title: "升级进度"
       description: "查看你距离下一个信任等级的进度。"
-      next_level: "下一信任等级：%{level_name}"
+      next_level: "下一等级：%{level_name}"
       unmet_conditions: "未满足条件"
       met_conditions: "已满足条件"
       all_met: "恭喜！你已满足晋升下一信任等级的所有条件。"
@@ -22,3 +22,9 @@ zh_CN:
       max_flagged_by_users: "最多标记你的用户数：%{count}/%{required}"
       likes_received_users: "来自不同用户的赞：%{count}/%{required}"
       likes_received_days: "收到赞的天数：%{count}/%{required}"
+      names:
+        newuser: "青铜会员"
+        basic: "白银会员"
+        member: "黄金会员"
+        regular: "钻石会员"
+        leader: "王者会员"
