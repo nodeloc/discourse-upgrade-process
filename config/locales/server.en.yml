@@ -10,6 +10,12 @@ en:
     topics_replied_to: "Topics replied to: %{count}/%{required}"
     topics_viewed: "Topics viewed: %{count}/%{required}"
     posts_read: "Posts read: %{count}/%{required}"
+    topics_viewed_all_time: "总浏览话题数：%{count}/%{required}"
+    posts_read_all_time: "总阅读帖子数：%{count}/%{required}"
+    max_flagged_posts: "最多被标记的帖子数：%{count}/%{required}"
+    max_flagged_by_users: "最多标记你的用户数：%{count}/%{required}"
+    likes_received_users: "来自不同用户的赞：%{count}/%{required}"
+    likes_received_days: "收到赞的天数：%{count}/%{required}"
     names:
       newuser: "new user"
       basic: "basic user"
