@@ -1,5 +1,9 @@
 zh_CN:
   upgrade_process:
+    max_level_reached: "恭喜！您已达到最高信任等级 (%{level})。"
+    leader_upgrade_message: "您已达到钻石会员等级！要成为王者会员，您需要更积极地参与社区讨论并展现领导力。王者会员身份需要获得当前所有王者会员的2/3票数通过。"
+    
+    # 基本要求（所有信任等级）
     topics_entered: "进入的话题数：%{count}/%{required}"
     posts_read: "阅读的帖子数：%{count}/%{required}"
     time_read: "阅读时长（分钟）：%{count}/%{required}"
@@ -7,15 +11,24 @@ zh_CN:
     likes_received: "收到的赞：%{count}/%{required}"
     likes_given: "送出的赞：%{count}/%{required}"
     topic_reply_count: "回复的话题数：%{count}/%{required}"
-    topics_replied_to: "回复的话题数：%{count}/%{required}"
-    topics_viewed: "浏览的话题数：%{count}/%{required}"
-    posts_read: "阅读的帖子数：%{count}/%{required}"
+    
+    # 信任等级3要求（近100天）
+    days_visited_100_days: "访问天数（近100天）：%{count}/%{required}"
+    topics_replied_to_100_days: "回复话题数（近100天）：%{count}/%{required}"
+    topics_viewed_100_days: "浏览话题数（近100天）：%{count}/%{required}"
+    posts_read_100_days: "阅读帖子数（近100天）：%{count}/%{required}"
+    likes_given_100_days: "送出的赞（近100天）：%{count}/%{required}"
+    likes_received_100_days: "收到的赞（近100天）：%{count}/%{required}"
+    likes_received_users_100_days: "来自不同用户的赞（近100天）：%{count}/%{required}"
+    likes_received_days_100_days: "收到赞的天数（近100天）：%{count}/%{required}"
+    
+    # 信任等级3要求（总计）
     topics_viewed_all_time: "总浏览话题数：%{count}/%{required}"
     posts_read_all_time: "总阅读帖子数：%{count}/%{required}"
-    max_flagged_posts: "最多被标记的帖子数：%{count}/%{required}"
-    max_flagged_by_users: "最多标记你的用户数：%{count}/%{required}"
-    likes_received_users: "来自不同用户的赞：%{count}/%{required}"
-    likes_received_days: "收到赞的天数：%{count}/%{required}"    
+    max_flagged_posts: "最多被举报的帖子数：%{count}/%{required}"
+    max_flagged_by_users: "最多举报你的用户数：%{count}/%{required}"
+    
+    # 信任等级名称
     names:
       newuser: "青铜会员"
       basic: "白银会员"

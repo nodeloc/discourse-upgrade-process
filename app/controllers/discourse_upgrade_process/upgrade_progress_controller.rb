@@ -15,6 +15,23 @@ module DiscourseUpgradeProcess
       current_level = user.trust_level
       next_level = current_level + 1
       max_level = TrustLevel.valid_range.max
+
+      # Special case for Regular (TL3) users trying to upgrade to Leader (TL4)
+      if current_level == 3 && next_level == 4
+        render json: {
+                 next_level: next_level,
+                 next_level_name: I18n.t("upgrade_process.names.leader"),
+                 met_conditions: [],
+                 unmet_conditions: [],
+                 total_conditions: 0,
+                 met_count: 0,
+                 max_level_reached: false,
+                 leader_upgrade_needed: true,
+                 message: I18n.t("upgrade_process.leader_upgrade_message"),
+               }
+        return
+      end
+
       if next_level > max_level
         render json: {
                  next_level: nil,
@@ -23,6 +40,8 @@ module DiscourseUpgradeProcess
                  unmet_conditions: [],
                  total_conditions: 0,
                  met_count: 0,
+                 max_level_reached: true,
+                 message: I18n.t("upgrade_process.max_level_reached", level: current_level),
                }
         return
       end
@@ -202,91 +221,91 @@ module DiscourseUpgradeProcess
       when 3
         req = TrustLevel3Requirements.new(user)
 
-        # Days visited
+        # Days visited (in last 100 days)
         if req.days_visited >= req.min_days_visited
           met << I18n.t(
-            "upgrade_process.days_visited",
+            "upgrade_process.days_visited_100_days",
             count: req.days_visited,
             required: req.min_days_visited,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.days_visited",
+            "upgrade_process.days_visited_100_days",
             count: req.days_visited,
             required: req.min_days_visited,
           )
         end
 
-        # Topics replied to
+        # Topics replied to (in last 100 days)
         if req.num_topics_replied_to >= req.min_topics_replied_to
           met << I18n.t(
-            "upgrade_process.topics_replied_to",
+            "upgrade_process.topics_replied_to_100_days",
             count: req.num_topics_replied_to,
             required: req.min_topics_replied_to,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.topics_replied_to",
+            "upgrade_process.topics_replied_to_100_days",
             count: req.num_topics_replied_to,
             required: req.min_topics_replied_to,
           )
         end
 
-        # Topics viewed
+        # Topics viewed (in last 100 days)
         if req.topics_viewed >= req.min_topics_viewed
           met << I18n.t(
-            "upgrade_process.topics_viewed",
+            "upgrade_process.topics_viewed_100_days",
             count: req.topics_viewed,
             required: req.min_topics_viewed,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.topics_viewed",
+            "upgrade_process.topics_viewed_100_days",
             count: req.topics_viewed,
             required: req.min_topics_viewed,
           )
         end
 
-        # Posts read
+        # Posts read (in last 100 days)
         if req.posts_read >= req.min_posts_read
           met << I18n.t(
-            "upgrade_process.posts_read",
+            "upgrade_process.posts_read_100_days",
             count: req.posts_read,
             required: req.min_posts_read,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.posts_read",
+            "upgrade_process.posts_read_100_days",
             count: req.posts_read,
             required: req.min_posts_read,
           )
         end
 
-        # Likes given
+        # Likes given (in last 100 days)
         if req.num_likes_given >= req.min_likes_given
           met << I18n.t(
-            "upgrade_process.likes_given",
+            "upgrade_process.likes_given_100_days",
             count: req.num_likes_given,
             required: req.min_likes_given,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.likes_given",
+            "upgrade_process.likes_given_100_days",
             count: req.num_likes_given,
             required: req.min_likes_given,
           )
         end
 
-        # Likes received
+        # Likes received (in last 100 days)
         if req.num_likes_received >= req.min_likes_received
           met << I18n.t(
-            "upgrade_process.likes_received",
+            "upgrade_process.likes_received_100_days",
             count: req.num_likes_received,
             required: req.min_likes_received,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.likes_received",
+            "upgrade_process.likes_received_100_days",
             count: req.num_likes_received,
             required: req.min_likes_received,
           )
@@ -352,31 +371,31 @@ module DiscourseUpgradeProcess
           )
         end
 
-        # Likes received from unique users
+        # Likes received from unique users (in last 100 days)
         if req.num_likes_received_users >= req.min_likes_received_users
           met << I18n.t(
-            "upgrade_process.likes_received_users",
+            "upgrade_process.likes_received_users_100_days",
             count: req.num_likes_received_users,
             required: req.min_likes_received_users,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.likes_received_users",
+            "upgrade_process.likes_received_users_100_days",
             count: req.num_likes_received_users,
             required: req.min_likes_received_users,
           )
         end
 
-        # Likes received on different days
+        # Likes received on different days (in last 100 days)
         if req.num_likes_received_days >= req.min_likes_received_days
           met << I18n.t(
-            "upgrade_process.likes_received_days",
+            "upgrade_process.likes_received_days_100_days",
             count: req.num_likes_received_days,
             required: req.min_likes_received_days,
           )
         else
           unmet << I18n.t(
-            "upgrade_process.likes_received_days",
+            "upgrade_process.likes_received_days_100_days",
             count: req.num_likes_received_days,
             required: req.min_likes_received_days,
           )

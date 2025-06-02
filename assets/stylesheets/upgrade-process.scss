@@ -173,3 +173,16 @@
     }
   }
 }
+
+// Leader upgrade message styling
+.leader-upgrade-message {
+  background: linear-gradient(135deg, var(--tertiary-low) 0%, var(--tertiary-very-low) 100%);
+  border: 2px solid var(--tertiary);
+  border-radius: 8px;
+  padding: 1.5em;
+  margin: 1em 0;
+  font-size: 1.05em;
+  line-height: 1.6;
+  color: var(--primary);
+  position: relative;
+}
