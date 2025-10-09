@@ -1,8 +1,7 @@
 import Component from "@glimmer/component";
-import { inject as service } from "@ember/service";
+import { service } from "@ember/service";
 import { tracked } from "@glimmer/tracking";
 import { ajax } from "discourse/lib/ajax";
-import { computed } from "@ember/object";
 
 export default class UpgradeProgressPanel extends Component {
   @service currentUser;
