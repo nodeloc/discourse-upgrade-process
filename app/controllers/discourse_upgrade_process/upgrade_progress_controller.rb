@@ -78,6 +78,21 @@ module DiscourseUpgradeProcess
       case next_level
       when 1
         stat = user.user_stat
+        
+        # Check silenced status
+        if user.silenced?
+          unmet << I18n.t("upgrade_process.not_silenced")
+        else
+          met << I18n.t("upgrade_process.not_silenced")
+        end
+
+        # Check suspended status
+        if user.suspended?
+          unmet << I18n.t("upgrade_process.not_suspended")
+        else
+          met << I18n.t("upgrade_process.not_suspended")
+        end
+        
         if stat.topics_entered >= SiteSetting.tl1_requires_topics_entered
           met << I18n.t(
             "upgrade_process.topics_entered",
@@ -121,6 +136,21 @@ module DiscourseUpgradeProcess
         end
       when 2
         stat = user.user_stat
+        
+        # Check silenced status
+        if user.silenced?
+          unmet << I18n.t("upgrade_process.not_silenced")
+        else
+          met << I18n.t("upgrade_process.not_silenced")
+        end
+
+        # Check suspended status
+        if user.suspended?
+          unmet << I18n.t("upgrade_process.not_suspended")
+        else
+          met << I18n.t("upgrade_process.not_suspended")
+        end
+        
         if stat.topics_entered >= SiteSetting.tl2_requires_topics_entered
           met << I18n.t(
             "upgrade_process.topics_entered",
@@ -220,6 +250,32 @@ module DiscourseUpgradeProcess
         end
       when 3
         req = TrustLevel3Requirements.new(user)
+
+        # Check silenced status
+        if user.silenced?
+          unmet << I18n.t("upgrade_process.not_silenced")
+        else
+          met << I18n.t("upgrade_process.not_silenced")
+        end
+
+        # Check suspended status
+        if user.suspended?
+          unmet << I18n.t("upgrade_process.not_suspended")
+        else
+          met << I18n.t("upgrade_process.not_suspended")
+        end
+
+        # Check penalty history (no silences/suspensions in the last 6 months)
+        penalty_counts = req.penalty_counts
+        if penalty_counts.total == 0
+          met << I18n.t("upgrade_process.no_penalties")
+        else
+          unmet << I18n.t(
+            "upgrade_process.has_penalties",
+            silenced: penalty_counts.silenced,
+            suspended: penalty_counts.suspended,
+          )
+        end
 
         # Days visited (in last 100 days)
         if req.days_visited >= req.min_days_visited

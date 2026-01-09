@@ -12,6 +12,12 @@ en:
     likes_given: "Likes given: %{count}/%{required}"
     topic_reply_count: "Topics replied to: %{count}/%{required}"
     
+    # User status requirements
+    not_silenced: "Not silenced"
+    not_suspended: "Not suspended"
+    no_penalties: "No silences or suspensions in the last 6 months"
+    has_penalties: "Has penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended})"
+    
     # Trust Level 3 requirements (last 100 days)
     days_visited_100_days: "Days visited (last 100 days): %{count}/%{required}"
     topics_replied_to_100_days: "Topics replied to (last 100 days): %{count}/%{required}"
