@@ -17,6 +17,7 @@ zh_CN:
     not_suspended: "未被封禁"
     no_penalties: "近6个月内无禁言或封禁记录"
     has_penalties: "近6个月内有违规记录（禁言：%{silenced}次，封禁：%{suspended}次）"
+    has_penalties_with_time: "近6个月内有违规记录（禁言：%{silenced}次，封禁：%{suspended}次）。违规记录将在 %{days} 天后过期"
     
     # 信任等级3要求（近100天）
     days_visited_100_days: "访问天数（近100天）：%{count}/%{required}"

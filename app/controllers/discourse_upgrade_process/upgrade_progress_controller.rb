@@ -71,6 +71,36 @@ module DiscourseUpgradeProcess
 
     private
 
+    def get_penalty_time_remaining(user)
+      # Query for the most recent penalty record within the past 6 months
+      forgiveness_period = 6.months
+
+      sql = <<~SQL
+        SELECT MAX(created_at) as most_recent_penalty
+        FROM user_histories
+        WHERE target_user_id = :user_id
+          AND action IN (:silence_user, :suspend_user)
+          AND created_at > :since
+      SQL
+
+      result = DB.query_single(
+        sql,
+        user_id: user.id,
+        silence_user: UserHistory.actions[:silence_user],
+        suspend_user: UserHistory.actions[:suspend_user],
+        since: forgiveness_period.ago,
+      ).first
+
+      return nil unless result
+
+      # Calculate remaining days until the penalty record expires (6 months from the penalty date)
+      penalty_expiry_date = result + forgiveness_period
+      remaining_time = penalty_expiry_date - Time.zone.now
+
+      # Return remaining days (rounded up)
+      (remaining_time / 1.day).ceil
+    end
+
     def upgrade_requirements(user, current_level, next_level)
       met = []
       unmet = []
@@ -270,11 +300,21 @@ module DiscourseUpgradeProcess
         if penalty_counts.total == 0
           met << I18n.t("upgrade_process.no_penalties")
         else
-          unmet << I18n.t(
-            "upgrade_process.has_penalties",
-            silenced: penalty_counts.silenced,
-            suspended: penalty_counts.suspended,
-          )
+          time_remaining = get_penalty_time_remaining(user)
+          if time_remaining && time_remaining > 0
+            unmet << I18n.t(
+              "upgrade_process.has_penalties_with_time",
+              silenced: penalty_counts.silenced,
+              suspended: penalty_counts.suspended,
+              days: time_remaining,
+            )
+          else
+            unmet << I18n.t(
+              "upgrade_process.has_penalties",
+              silenced: penalty_counts.silenced,
+              suspended: penalty_counts.suspended,
+            )
+          end
         end
 
         # Days visited (in last 100 days)

@@ -17,6 +17,7 @@ en:
     not_suspended: "Not suspended"
     no_penalties: "No silences or suspensions in the last 6 months"
     has_penalties: "Has penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended})"
+    has_penalties_with_time: "Has penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended}). Penalty record will expire in %{days} days"
     
     # Trust Level 3 requirements (last 100 days)
     days_visited_100_days: "Days visited (last 100 days): %{count}/%{required}"
