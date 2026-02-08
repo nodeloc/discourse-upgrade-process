@@ -1,8 +1,8 @@
 # name: discourse-upgrade-process
 # about: 在用户个人界面增加一个页面，显示用户距离下一个信任等级的升级进度
-# version: 0.1
-# authors: GitHub Copilot
-# url: https://github.com/discourse/discourse-upgrade-process
+# version: 1.0.0
+# authors: James
+# url: https://github.com/nodeloc/discourse-upgrade-process
 
 enabled_site_setting :upgrade_process_enabled
 
