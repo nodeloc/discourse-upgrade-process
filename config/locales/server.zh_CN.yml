@@ -42,3 +42,5 @@ zh_CN:
       member: "黄金会员"
       regular: "钻石会员"
       leader: "王者会员"
+      unknown: "未知等级"
+      leader: "王者会员"

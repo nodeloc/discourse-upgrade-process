@@ -24,6 +24,9 @@ after_initialize do
   # Add our plugin route in the Discourse::Application routes
   Discourse::Application.routes.append do
     get "/u/:username/upgrade-progress" => "discourse_upgrade_process/upgrade_progress#index",
+        :constraints => {
+          username: RouteFormat.username,
+        },
         :defaults => {
           format: :json,
         }

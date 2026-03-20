@@ -42,3 +42,5 @@ en:
       member: "Member"
       regular: "Regular"
       leader: "Leader"
+      unknown: "Unknown"
+      leader: "Leader"
