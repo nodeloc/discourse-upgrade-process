@@ -64,7 +64,7 @@
   }
 
   &__ring-value {
-    stroke: var(--tertiary);
+    stroke: var(--quaternary);
 
     @media (prefers-reduced-motion: no-preference) {
       transition: stroke-dashoffset 0.8s ease-out;
@@ -130,7 +130,7 @@
     }
 
     &.--next {
-      background: var(--tertiary);
+      background: var(--quaternary);
       color: var(--secondary);
     }
   }
@@ -286,7 +286,7 @@
     }
 
     &.--unmet {
-      --upgrade-accent: var(--tertiary);
+      --upgrade-accent: var(--quaternary);
     }
 
     &.--unmet.--limit {
@@ -393,12 +393,12 @@
     }
 
     &.--leader {
-      border: 1px solid var(--tertiary-low);
-      background: var(--tertiary-very-low);
+      border: 1px solid var(--quaternary-low);
+      background: var(--quaternary-very-low);
       color: var(--primary);
 
       .d-icon {
-        color: var(--tertiary);
+        color: var(--quaternary);
       }
     }
   }
