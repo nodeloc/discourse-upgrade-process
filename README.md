@@ -10,21 +10,24 @@ The Discourse Upgrade Process plugin gives users transparent visibility into the
 
 ### User Menu Integration
 - **Dedicated tab**: Adds an "Upgrade Progress" tab to the user menu (accessible via the avatar menu)
-- **Visual progress bar**: Shows percentage completion towards the next trust level, with proper `progressbar` semantics for assistive technology
-- **Real-time tracking**: Displays current progress against all requirements, with a clear error state if the report fails to load
+- **Dashboard layout**: A radial gauge for the overall completion, the current → next trust level path, and met/remaining counters
+- **Per-requirement charts**: Every numeric requirement is a card with its current value, target, progress bar and remaining amount; pass/fail requirements render as rounded rows with the requirement and its time frame
+- **Grouped sections**: Account standing, activity, recent activity (evaluation window) and all-time activity, with unmet requirements listed first
+- **Accessible**: `progressbar` semantics for the gauge and every card, status conveyed by icon and text as well as color
+- **Real-time tracking**: Refresh button to reload the report, with a clear error state if it fails to load
 
 ### Comprehensive Requirements Tracking
 
 The plugin tracks all standard Discourse trust level requirements:
 
 #### Trust Level 1 (Basic User)
-- Account status (not silenced or suspended)
+- Account status (silenced or suspended, reported as one requirement)
 - Topics entered
 - Posts read
 - Time spent reading (in minutes)
 
 #### Trust Level 2 (Member)
-- Account status (not silenced or suspended)
+- Account status (silenced or suspended, reported as one requirement)
 - Topics entered
 - Posts read
 - Time spent reading
@@ -34,7 +37,7 @@ The plugin tracks all standard Discourse trust level requirements:
 - Topics replied to
 
 #### Trust Level 3 (Regular)
-- Account status (not silenced or suspended)
+- Account status (silenced or suspended, reported as one requirement)
 - **Penalty history**: No silences or suspensions in the last 6 months (with countdown timer)
 - **Recent activity** (within the `tl3_time_period` evaluation window):
   - Days visited
@@ -112,14 +115,13 @@ After installation, configure the plugin in Admin → Settings → Plugins → d
    - Select the "Upgrade Progress" tab (arrow-up icon)
 
 2. **Review your progress**:
-   - View the progress bar showing overall completion percentage
-   - Check "Unmet Conditions" to see what you still need to accomplish
-   - Review "Met Conditions" to see what you've already achieved
+   - The gauge shows overall completion, next to the current → next trust level path
+   - The counters show how many requirements are met and how many are left
 
 3. **Track specific requirements**:
-   - Each condition shows current value vs. required value (e.g., "Topics entered: 15/20")
-   - For penalty-related conditions, see countdown timers until records expire
-   - Understand time-based requirements (evaluation window vs. all time)
+   - Each requirement card shows the current value, the goal (or limit), a progress bar and how much is left
+   - Account status and penalty history render as rounded rows naming the requirement and the time frame it covers; hovering shows the full wording, including countdown timers until penalty records expire
+   - Sections separate the evaluation window ("last N days") from all-time totals
 
 ### For Administrators
 
@@ -153,8 +155,35 @@ GET /u/:username/upgrade-progress.json
 
 ```json
 {
+  "current_level": 1,
+  "current_level_name": "Basic User",
   "next_level": 2,
   "next_level_name": "Member",
+  "evaluation_period": null,
+  "conditions": [
+    {
+      "key": "account_status_ok",
+      "label": "Silenced or suspended",
+      "text": "Not currently silenced or suspended",
+      "scope": "Currently",
+      "group": "standing",
+      "comparison": "boolean",
+      "value": null,
+      "target": null,
+      "met": true
+    },
+    {
+      "key": "days_visited",
+      "label": "Days visited",
+      "text": "Days visited: 10/15",
+      "scope": null,
+      "group": "activity",
+      "comparison": "min",
+      "value": 10,
+      "target": 15,
+      "met": false
+    }
+  ],
   "met_conditions": [
     "Topics entered: 25/20",
     "Posts read: 150/100"
@@ -170,6 +199,19 @@ GET /u/:username/upgrade-progress.json
 }
 ```
 
+`conditions` drives the dashboard:
+
+| Field | Meaning |
+|-------|---------|
+| `label` | Short label for the card (the section heading carries the time frame) |
+| `text` | Full sentence, identical to the entry in `met_conditions` / `unmet_conditions` |
+| `scope` | Short time frame shown under the label ("Currently", "In the last 6 months"), `null` when the group heading already covers it |
+| `group` | `standing`, `activity`, `recent` or `all_time` |
+| `comparison` | `min` (reach the target), `max` (stay at or below it) or `boolean` (pass/fail) |
+| `value` / `target` | Numbers behind the progress bar, `null` for `boolean` requirements |
+
+`evaluation_period` is the TL3 evaluation window in days (`tl3_time_period`), `null` for other levels.
+
 **Special Cases**:
 
 1. Max level reached (TL4):
@@ -177,6 +219,7 @@ GET /u/:username/upgrade-progress.json
 {
   "next_level": null,
   "next_level_name": null,
+  "conditions": [],
   "met_conditions": [],
   "unmet_conditions": [],
   "total_conditions": 0,
@@ -192,6 +235,7 @@ GET /u/:username/upgrade-progress.json
 {
   "next_level": 4,
   "next_level_name": "Leader",
+  "conditions": [],
   "met_conditions": [],
   "unmet_conditions": [],
   "total_conditions": 0,
@@ -214,11 +258,11 @@ GET /u/:username/upgrade-progress.json
    - Data-driven requirement definitions per trust level
    - TL1/TL2: compares `UserStat` columns against `SiteSetting` thresholds
    - TL3: delegates to Discourse core's `TrustLevel3Requirements` calculator
-   - Renders localized condition strings server-side
+   - Renders localized condition strings server-side and structured `conditions` for the dashboard
 
 3. **Frontend** (`upgrade-progress-panel` Glimmer component)
    - Loads progress data via AJAX
-   - Renders an accessible progress bar and condition lists
+   - Groups `conditions` into sections and renders the gauge, status chips and requirement cards
    - Registered as a user menu tab via `api.registerUserMenuTab`
 
 ### Code Structure

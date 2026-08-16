@@ -1,10 +1,14 @@
 // discourse-upgrade-process styles
 .upgrade-progress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
   padding: 1em;
+  font-size: var(--font-down-1);
 
   &__title {
-    margin: 0 0 0.5em;
-    font-size: var(--font-up-1);
+    margin: 0;
+    font-size: var(--font-0);
   }
 
   &__loading {
@@ -14,78 +18,393 @@
   }
 
   &__error {
-    color: var(--danger);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75em;
+
+    p {
+      margin: 0;
+      color: var(--danger);
+    }
   }
 
-  &__bar {
-    height: 0.5em;
-    margin: 0.5em 0 1em;
-    border-radius: 4px;
+  // Overall gauge and trust level summary
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 1em;
+    border: 1px solid var(--primary-low);
+    border-radius: var(--d-border-radius-large);
     background: var(--primary-very-low);
+  }
+
+  &__gauge {
+    position: relative;
+    flex: 0 0 auto;
+    width: 5.5em;
+    height: 5.5em;
+  }
+
+  &__ring {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+
+    circle {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+    }
+  }
+
+  &__ring-track {
+    stroke: var(--primary-low);
+  }
+
+  &__ring-value {
+    stroke: var(--tertiary);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: stroke-dashoffset 0.8s ease-out;
+    }
+  }
+
+  &__gauge-readout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  &__gauge-value {
+    font-size: var(--font-up-2);
+    font-weight: 700;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+
+    small {
+      font-size: var(--font-down-2);
+      font-weight: 500;
+      color: var(--primary-medium);
+    }
+  }
+
+  &__gauge-caption {
+    max-width: calc(100% - 1em);
+    margin-block-start: 0.25em;
+    font-size: var(--font-down-3);
+    line-height: var(--line-height-medium);
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--primary-medium);
+  }
+
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    min-width: 0;
+  }
+
+  &__levels {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4em;
+  }
+
+  &__level {
+    padding: 0.15em 0.6em;
+    border-radius: var(--d-border-radius-pill);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+
+    &.--current {
+      background: var(--primary-low);
+      color: var(--primary-high);
+    }
+
+    &.--next {
+      background: var(--tertiary);
+      color: var(--secondary);
+    }
+  }
+
+  &__level-arrow {
+    color: var(--primary-medium);
+    font-size: var(--font-down-2);
+  }
+
+  &__counters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+  }
+
+  &__counter {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+
+    &.--met .upgrade-progress-panel__counter-value {
+      color: var(--success);
+    }
+
+    &.--unmet .upgrade-progress-panel__counter-value {
+      color: var(--danger);
+    }
+  }
+
+  &__counter-value {
+    font-size: var(--font-up-1);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__counter-label {
+    font-size: var(--font-down-2);
+    color: var(--primary-medium);
+  }
+
+  // Requirement sections
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+  }
+
+  &__section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0;
+    font-size: var(--font-down-2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--primary-medium);
+
+    &::after {
+      content: "";
+      flex: 1 1 auto;
+      height: 1px;
+      background: var(--primary-low);
+    }
+  }
+
+  // Pass/fail requirements: one rounded row each.
+  // Built from divs rather than a ul/li because the user menu lays out every ul
+  // inside .quick-access-panel as a vertical flex list and forces width: 100%
+  // onto its li elements, both at a higher specificity than a single class.
+  &__statuses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+    gap: 0.5em;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-width: 0;
+    padding: 0.5em 0.7em;
+    border: 1px solid var(--primary-low);
+    border-radius: var(--d-border-radius-large);
+    background: var(--secondary);
+
+    &.--met {
+      --upgrade-accent: var(--success);
+      border-color: var(--success-low);
+    }
+
+    &.--unmet {
+      --upgrade-accent: var(--danger);
+      border-color: var(--danger-low);
+    }
+  }
+
+  &__status-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    background: var(--upgrade-accent);
+    color: var(--secondary);
+
+    .d-icon {
+      font-size: var(--font-down-2);
+    }
+  }
+
+  &__status-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__status-label {
+    font-weight: 600;
+    line-height: var(--line-height-medium);
+    color: var(--primary-high);
+    overflow-wrap: anywhere;
+  }
+
+  &__status-detail {
+    font-size: var(--font-down-2);
+    line-height: var(--line-height-medium);
+    color: var(--primary-medium);
+    overflow-wrap: anywhere;
+  }
+
+  // Requirement cards, each one a small progress chart
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
+    gap: 0.5em;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    padding: 0.7em;
+    border: 1px solid var(--primary-low);
+    border-radius: var(--d-border-radius-large);
+    background: var(--secondary);
+
+    &.--met {
+      --upgrade-accent: var(--success);
+      border-color: var(--success-low);
+    }
+
+    &.--unmet {
+      --upgrade-accent: var(--tertiary);
+    }
+
+    &.--unmet.--limit {
+      --upgrade-accent: var(--danger);
+      border-color: var(--danger-low);
+    }
+  }
+
+  &__card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.4em;
+  }
+
+  &__card-label {
+    font-weight: 600;
+    line-height: var(--line-height-medium);
+    color: var(--primary-high);
+    overflow-wrap: anywhere;
+  }
+
+  &__card-status {
+    flex: 0 0 auto;
+    font-size: var(--font-down-2);
+    color: var(--upgrade-accent);
+  }
+
+  &__card-figures {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+  }
+
+  &__card-value {
+    font-size: var(--font-up-2);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__card-target {
+    font-size: var(--font-down-2);
+    color: var(--primary-medium);
+  }
+
+  &__card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4em;
+    font-size: var(--font-down-2);
+  }
+
+  &__card-hint {
+    color: var(--primary-medium);
+  }
+
+  &__card-percent {
+    font-weight: 600;
+    color: var(--upgrade-accent, var(--primary-medium));
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Progress bars: inside the cards and in the leader / max level states
+  &__bar {
+    height: 0.4em;
+    border-radius: var(--d-border-radius-pill);
+    background: var(--primary-low);
     overflow: hidden;
   }
 
   &__fill {
     height: 100%;
-    border-radius: 4px;
-    background: var(--tertiary);
-    transition: width 0.5s ease-out;
+    border-radius: inherit;
+    background: var(--upgrade-accent, var(--tertiary));
 
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
-
-  &__section {
-    margin-top: 1em;
-  }
-
-  &__heading {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    margin: 0 0 0.5em;
-    font-size: var(--font-0);
-
-    .--unmet & {
-      color: var(--danger);
-    }
-
-    .--met & {
-      color: var(--success);
-    }
-  }
-
-  &__list {
-    margin: 0;
-    padding-inline-start: 1.5em;
-
-    .--unmet & {
-      list-style-type: circle;
-    }
-
-    .--met & {
-      list-style-type: "✓  ";
-    }
-
-    li {
-      margin-bottom: 0.25em;
-      line-height: var(--line-height-medium);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: width 0.5s ease-out;
     }
   }
 
   &__notice {
-    padding: 1em;
-    border-radius: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6em;
+    padding: 0.85em 1em;
+    border-radius: var(--d-border-radius-large);
     line-height: var(--line-height-large);
+
+    .d-icon {
+      flex: 0 0 auto;
+      margin-block-start: 0.2em;
+    }
+
+    p {
+      margin: 0;
+    }
 
     &.--success {
       background: var(--success-low);
+      color: var(--success-hover);
     }
 
     &.--leader {
-      background: var(--tertiary-very-low);
       border: 1px solid var(--tertiary-low);
+      background: var(--tertiary-very-low);
+      color: var(--primary);
+
+      .d-icon {
+        color: var(--tertiary);
+      }
     }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
   }
 }

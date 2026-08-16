@@ -9,6 +9,7 @@
 enabled_site_setting :upgrade_process_enabled
 
 register_asset "stylesheets/upgrade-process.scss"
+register_svg_icon "award"
 
 module ::DiscourseUpgradeProcess
   PLUGIN_NAME = "discourse-upgrade-process"

@@ -6,8 +6,21 @@ module DiscourseUpgradeProcess
   # The JSON contract (used by the upgrade-progress user menu tab):
   #
   #   {
+  #     current_level: Integer,
+  #     current_level_name: String,
   #     next_level: Integer | nil,
   #     next_level_name: String | nil,
+  #     evaluation_period: Integer | nil,
+  #     conditions: Array<{
+  #       key: String,
+  #       label: String,        # short label for the dashboard card
+  #       text: String,         # full sentence, also used in met/unmet_conditions
+  #       group: String,        # standing | activity | recent | all_time
+  #       comparison: String,   # min | max | boolean
+  #       value: Integer | nil,
+  #       target: Integer | nil,
+  #       met: Boolean,
+  #     }>,
   #     met_conditions: Array<String>,
   #     unmet_conditions: Array<String>,
   #     total_conditions: Integer,
@@ -18,6 +31,12 @@ module DiscourseUpgradeProcess
   #   }
   class ProgressReport
     LEVEL_NAMES = %w[newuser basic member regular leader].freeze
+
+    # Groups the dashboard renders as separate sections.
+    STANDING_GROUP = "standing"
+    ACTIVITY_GROUP = "activity"
+    RECENT_GROUP = "recent"
+    ALL_TIME_GROUP = "all_time"
 
     # TL1 and TL2 requirements are simple comparisons of a UserStat column
     # against a site setting.
@@ -61,11 +80,7 @@ module DiscourseUpgradeProcess
         required: :min_topics_replied_to,
         key: "topics_replied_to_100_days",
       },
-      {
-        current: :topics_viewed,
-        required: :min_topics_viewed,
-        key: "topics_viewed_100_days",
-      },
+      { current: :topics_viewed, required: :min_topics_viewed, key: "topics_viewed_100_days" },
       { current: :posts_read, required: :min_posts_read, key: "posts_read_100_days" },
       { current: :num_likes_given, required: :min_likes_given, key: "likes_given_100_days" },
       {
@@ -107,25 +122,31 @@ module DiscourseUpgradeProcess
 
     def initialize(user)
       @user = user
+      @conditions = []
       @met = []
       @unmet = []
+      @evaluation_period = nil
     end
 
     def as_json(*)
       if max_level_reached?
-        return base_payload.merge(
-                 max_level_reached: true,
-                 message: I18n.t("upgrade_process.max_level_reached", level: current_level),
-               )
+        return(
+          base_payload.merge(
+            max_level_reached: true,
+            message: I18n.t("upgrade_process.max_level_reached", level: current_level),
+          )
+        )
       end
 
       if leader_upgrade_needed?
-        return base_payload.merge(
-                 next_level: next_level,
-                 next_level_name: level_name(next_level),
-                 leader_upgrade_needed: true,
-                 message: I18n.t("upgrade_process.leader_upgrade_message"),
-               )
+        return(
+          base_payload.merge(
+            next_level: next_level,
+            next_level_name: level_name(next_level),
+            leader_upgrade_needed: true,
+            message: I18n.t("upgrade_process.leader_upgrade_message"),
+          )
+        )
       end
 
       check_requirements
@@ -133,6 +154,8 @@ module DiscourseUpgradeProcess
       base_payload.merge(
         next_level: next_level,
         next_level_name: level_name(next_level),
+        evaluation_period: @evaluation_period,
+        conditions: @conditions,
         met_conditions: @met,
         unmet_conditions: @unmet,
         total_conditions: @met.size + @unmet.size,
@@ -163,13 +186,17 @@ module DiscourseUpgradeProcess
     end
 
     def level_name(level)
-      I18n.t("upgrade_process.names.#{LEVEL_NAMES[level] || 'unknown'}")
+      I18n.t("upgrade_process.names.#{LEVEL_NAMES[level] || "unknown"}")
     end
 
     def base_payload
       {
+        current_level: current_level,
+        current_level_name: level_name(current_level),
         next_level: nil,
         next_level_name: nil,
+        evaluation_period: nil,
+        conditions: [],
         met_conditions: [],
         unmet_conditions: [],
         total_conditions: 0,
@@ -192,9 +219,30 @@ module DiscourseUpgradeProcess
       end
     end
 
+    # Silenced and suspended are reported as one requirement: they share a label
+    # and a time frame, and the key names which of the two is failing.
     def check_account_status
-      record(!user.silenced?, "not_silenced")
-      record(!user.suspended?, "not_suspended")
+      silenced = user.silenced?
+      suspended = user.suspended?
+
+      key =
+        if silenced && suspended
+          "account_status_silenced_and_suspended"
+        elsif silenced
+          "account_status_silenced"
+        elsif suspended
+          "account_status_suspended"
+        else
+          "account_status_ok"
+        end
+
+      record(
+        !silenced && !suspended,
+        key,
+        group: STANDING_GROUP,
+        label_key: "account_status",
+        scope: "current",
+      )
     end
 
     def check_stat_requirements(definitions)
@@ -202,14 +250,30 @@ module DiscourseUpgradeProcess
 
       definitions.each do |definition|
         current =
-          definition[:stat].is_a?(Proc) ? definition[:stat].call(stat) : stat.public_send(definition[:stat])
+          (
+            if definition[:stat].is_a?(Proc)
+              definition[:stat].call(stat)
+            else
+              stat.public_send(definition[:stat])
+            end
+          )
         required = SiteSetting.public_send(definition[:setting])
-        record(current >= required, definition[:key], count: current, required: required)
+        record(
+          current >= required,
+          definition[:key],
+          group: ACTIVITY_GROUP,
+          value: current,
+          target: required,
+          comparison: "min",
+          count: current,
+          required: required,
+        )
       end
     end
 
     def check_tl3_requirements
       requirements = TrustLevel3Requirements.new(user)
+      @evaluation_period = requirements.time_period
 
       check_penalties(requirements)
 
@@ -219,6 +283,10 @@ module DiscourseUpgradeProcess
         record(
           current >= required,
           definition[:key],
+          group: definition[:key].end_with?("_all_time") ? ALL_TIME_GROUP : RECENT_GROUP,
+          value: current,
+          target: required,
+          comparison: "min",
           count: current,
           required: required,
           period: requirements.time_period,
@@ -228,7 +296,16 @@ module DiscourseUpgradeProcess
       TL3_LIMITS.each do |definition|
         current = requirements.public_send(definition[:current])
         required = requirements.public_send(definition[:required])
-        record(current <= required, definition[:key], count: current, required: required)
+        record(
+          current <= required,
+          definition[:key],
+          group: STANDING_GROUP,
+          value: current,
+          target: required,
+          comparison: "max",
+          count: current,
+          required: required,
+        )
       end
     end
 
@@ -236,7 +313,13 @@ module DiscourseUpgradeProcess
       penalty_counts = requirements.penalty_counts
 
       if penalty_counts.total == 0
-        record(true, "no_penalties")
+        record(
+          true,
+          "no_penalties",
+          group: STANDING_GROUP,
+          label_key: "account_status",
+          scope: "forgiveness_period",
+        )
         return
       end
 
@@ -244,36 +327,77 @@ module DiscourseUpgradeProcess
       variables = { silenced: penalty_counts.silenced, suspended: penalty_counts.suspended }
 
       if days_remaining&.positive?
-        record(false, "has_penalties_with_time", **variables, days: days_remaining)
+        record(
+          false,
+          "has_penalties_with_time",
+          group: STANDING_GROUP,
+          label_key: "account_status",
+          scope: "forgiveness_period",
+          **variables,
+          days: days_remaining,
+        )
       else
-        record(false, "has_penalties", **variables)
+        record(
+          false,
+          "has_penalties",
+          group: STANDING_GROUP,
+          label_key: "account_status",
+          scope: "forgiveness_period",
+          **variables,
+        )
       end
     end
 
     # Days until the most recent silence/suspension (within the forgiveness
     # period) stops counting against the user.
     def penalty_days_remaining
-      result = DB.query_single(
-        <<~SQL,
+      result =
+        DB.query_single(
+          <<~SQL,
           SELECT MAX(created_at)
           FROM user_histories
           WHERE target_user_id = :user_id
             AND action IN (:silence_user, :suspend_user)
             AND created_at > :since
         SQL
-        user_id: user.id,
-        silence_user: UserHistory.actions[:silence_user],
-        suspend_user: UserHistory.actions[:suspend_user],
-        since: TrustLevel3Requirements::FORGIVENESS_PERIOD.ago,
-      ).first
+          user_id: user.id,
+          silence_user: UserHistory.actions[:silence_user],
+          suspend_user: UserHistory.actions[:suspend_user],
+          since: TrustLevel3Requirements::FORGIVENESS_PERIOD.ago,
+        ).first
 
       return if result.blank?
 
       ((result + TrustLevel3Requirements::FORGIVENESS_PERIOD - Time.zone.now) / 1.day).ceil
     end
 
-    def record(condition_met, key, **variables)
+    # Records a requirement both as a sentence (backwards compatible
+    # met/unmet_conditions arrays) and as structured data for the dashboard.
+    def record(
+      condition_met,
+      key,
+      group:,
+      value: nil,
+      target: nil,
+      comparison: nil,
+      label_key: nil,
+      scope: nil,
+      **variables
+    )
       text = I18n.t("upgrade_process.#{key}", **variables)
+
+      @conditions << {
+        key: key,
+        label: I18n.t("upgrade_process.labels.#{label_key || key}", default: text),
+        text: text,
+        scope: scope && I18n.t("upgrade_process.scopes.#{scope}"),
+        group: group,
+        comparison: comparison || "boolean",
+        value: value,
+        target: target,
+        met: condition_met,
+      }
+
       (condition_met ? @met : @unmet) << text
     end
   end

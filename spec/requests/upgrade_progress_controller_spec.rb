@@ -24,16 +24,49 @@ RSpec.describe DiscourseUpgradeProcess::UpgradeProgressController do
 
         expect(response.status).to eq(200)
         expect(response.parsed_body["next_level"]).to eq(1)
-        expect(response.parsed_body["next_level_name"]).to eq(
-          I18n.t("upgrade_process.names.basic"),
-        )
+        expect(response.parsed_body["next_level_name"]).to eq(I18n.t("upgrade_process.names.basic"))
         expect(response.parsed_body["max_level_reached"]).to eq(false)
         expect(response.parsed_body["leader_upgrade_needed"]).to eq(false)
         expect(response.parsed_body["total_conditions"]).to eq(
           response.parsed_body["met_count"] + response.parsed_body["unmet_conditions"].size,
         )
-        expect(response.parsed_body["met_count"]).to eq(
-          response.parsed_body["met_conditions"].size,
+        expect(response.parsed_body["met_count"]).to eq(response.parsed_body["met_conditions"].size)
+      end
+
+      it "returns structured conditions matching the sentence lists" do
+        get "/u/#{user.username}/upgrade-progress.json"
+
+        conditions = response.parsed_body["conditions"]
+
+        expect(response.parsed_body["current_level"]).to eq(0)
+        expect(response.parsed_body["current_level_name"]).to eq(
+          I18n.t("upgrade_process.names.newuser"),
+        )
+        expect(conditions.size).to eq(response.parsed_body["total_conditions"])
+        expect(conditions.select { |c| c["met"] }.map { |c| c["text"] }).to eq(
+          response.parsed_body["met_conditions"],
+        )
+        expect(conditions.reject { |c| c["met"] }.map { |c| c["text"] }).to eq(
+          response.parsed_body["unmet_conditions"],
+        )
+
+        status_condition = conditions.find { |c| c["key"] == "account_status_ok" }
+        expect(status_condition).to include(
+          "group" => "standing",
+          "comparison" => "boolean",
+          "value" => nil,
+          "target" => nil,
+          "label" => I18n.t("upgrade_process.labels.account_status"),
+          "scope" => I18n.t("upgrade_process.scopes.current"),
+        )
+
+        metric = conditions.find { |c| c["key"] == "topics_entered" }
+        expect(metric).to include(
+          "group" => "activity",
+          "comparison" => "min",
+          "value" => 0,
+          "target" => SiteSetting.tl1_requires_topics_entered,
+          "label" => I18n.t("upgrade_process.labels.topics_entered"),
         )
       end
 
@@ -59,8 +92,24 @@ RSpec.describe DiscourseUpgradeProcess::UpgradeProgressController do
 
         expect(response.status).to eq(200)
         expect(response.parsed_body["unmet_conditions"]).to include(
-          I18n.t("upgrade_process.not_silenced"),
+          I18n.t("upgrade_process.account_status_silenced"),
         )
+        expect(response.parsed_body["conditions"].map { |c| c["key"] }).to include(
+          "account_status_silenced",
+        )
+      end
+
+      it "reports silenced and suspended as a single requirement" do
+        user.update!(silenced_till: 10.years.from_now, suspended_till: 10.years.from_now)
+
+        get "/u/#{user.username}/upgrade-progress.json"
+
+        expect(response.status).to eq(200)
+
+        standing = response.parsed_body["conditions"].select { |c| c["group"] == "standing" }
+        expect(standing.size).to eq(1)
+        expect(standing.first["key"]).to eq("account_status_silenced_and_suspended")
+        expect(standing.first["met"]).to eq(false)
       end
 
       it "returns progress towards TL3 for a TL2 user" do
@@ -74,6 +123,22 @@ RSpec.describe DiscourseUpgradeProcess::UpgradeProgressController do
           I18n.t("upgrade_process.names.regular"),
         )
         expect(response.parsed_body["total_conditions"]).to be > 0
+        expect(response.parsed_body["evaluation_period"]).to eq(SiteSetting.tl3_time_period)
+
+        conditions = response.parsed_body["conditions"]
+        expect(conditions.map { |c| c["group"] }.uniq).to contain_exactly(
+          "standing",
+          "recent",
+          "all_time",
+        )
+        expect(conditions.find { |c| c["key"] == "max_flagged_posts" }).to include(
+          "group" => "standing",
+          "comparison" => "max",
+        )
+        expect(conditions.find { |c| c["key"] == "posts_read_all_time" }).to include(
+          "group" => "all_time",
+          "comparison" => "min",
+        )
       end
 
       it "returns the leader upgrade message for a TL3 user" do

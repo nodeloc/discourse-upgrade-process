@@ -16,9 +16,16 @@ en:
     topic_reply_count: "Topics replied to: %{count}/%{required}"
 
     # Account status requirements
-    not_silenced: "Not silenced"
-    not_suspended: "Not suspended"
+    account_status_ok: "Not currently silenced or suspended"
+    account_status_silenced: "Currently silenced"
+    account_status_suspended: "Currently suspended"
+    account_status_silenced_and_suspended: "Currently silenced and suspended"
     no_penalties: "No silences or suspensions in the last 6 months"
+
+    # The time frame a requirement covers, shown as the second line of its card
+    scopes:
+      current: "Currently"
+      forgiveness_period: "In the last 6 months"
     has_penalties: "Penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended})"
     has_penalties_with_time: "Penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended}). The record expires in %{days} days"
 
@@ -37,6 +44,29 @@ en:
     posts_read_all_time: "Posts read (all time): %{count}/%{required}"
     max_flagged_posts: "Flagged posts (at most %{required}): %{count}"
     max_flagged_by_users: "Users who flagged you (at most %{required}): %{count}"
+
+    # Short labels for the dashboard cards, the section heading carries the time frame
+    labels:
+      topics_entered: "Topics entered"
+      posts_read: "Posts read"
+      time_read: "Minutes read"
+      days_visited: "Days visited"
+      likes_received: "Likes received"
+      likes_given: "Likes given"
+      topic_reply_count: "Topics replied to"
+      account_status: "Silenced or suspended"
+      days_visited_100_days: "Days visited"
+      topics_replied_to_100_days: "Topics replied to"
+      topics_viewed_100_days: "Topics viewed"
+      posts_read_100_days: "Posts read"
+      likes_given_100_days: "Likes given"
+      likes_received_100_days: "Likes received"
+      likes_received_users_100_days: "Likes from unique users"
+      likes_received_days_100_days: "Days received likes"
+      topics_viewed_all_time: "Topics viewed"
+      posts_read_all_time: "Posts read"
+      max_flagged_posts: "Flagged posts"
+      max_flagged_by_users: "Users who flagged you"
 
     # Trust level names
     names:

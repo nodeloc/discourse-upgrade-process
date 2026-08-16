@@ -16,9 +16,16 @@ zh_CN:
     topic_reply_count: "回复的话题数：%{count}/%{required}"
 
     # 账号状态要求
-    not_silenced: "未被禁言"
-    not_suspended: "未被封禁"
+    account_status_ok: "当前未被禁言或封禁"
+    account_status_silenced: "当前处于禁言状态"
+    account_status_suspended: "当前处于封禁状态"
+    account_status_silenced_and_suspended: "当前处于禁言且封禁状态"
     no_penalties: "近 6 个月内无禁言或封禁记录"
+
+    # 条件的考察范围，作为卡片的第二行
+    scopes:
+      current: "当前"
+      forgiveness_period: "近 6 个月内"
     has_penalties: "近 6 个月内有违规记录（禁言：%{silenced} 次，封禁：%{suspended} 次）"
     has_penalties_with_time: "近 6 个月内有违规记录（禁言：%{silenced} 次，封禁：%{suspended} 次），违规记录将在 %{days} 天后过期"
 
@@ -37,6 +44,29 @@ zh_CN:
     posts_read_all_time: "总阅读帖子数：%{count}/%{required}"
     max_flagged_posts: "被举报成立的帖子数（至多 %{required}）：%{count}"
     max_flagged_by_users: "举报你的用户数（至多 %{required}）：%{count}"
+
+    # 仪表盘卡片使用的短标签，时间范围由分组标题体现
+    labels:
+      topics_entered: "进入话题"
+      posts_read: "阅读帖子"
+      time_read: "阅读时长（分钟）"
+      days_visited: "访问天数"
+      likes_received: "收到的赞"
+      likes_given: "送出的赞"
+      topic_reply_count: "回复话题"
+      account_status: "禁言或封禁"
+      days_visited_100_days: "访问天数"
+      topics_replied_to_100_days: "回复话题"
+      topics_viewed_100_days: "浏览话题"
+      posts_read_100_days: "阅读帖子"
+      likes_given_100_days: "送出的赞"
+      likes_received_100_days: "收到的赞"
+      likes_received_users_100_days: "点赞你的用户"
+      likes_received_days_100_days: "收到赞的天数"
+      topics_viewed_all_time: "浏览话题"
+      posts_read_all_time: "阅读帖子"
+      max_flagged_posts: "被举报的帖子"
+      max_flagged_by_users: "举报你的用户"
 
     # 信任等级名称
     names:
