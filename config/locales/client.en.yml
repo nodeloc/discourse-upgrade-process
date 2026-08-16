@@ -4,41 +4,7 @@ en:
       title: "Upgrade Progress"
       description: "See your progress towards the next trust level."
       next_level: "Next Trust Level: %{level_name}"
-      max_level_reached: "Congratulations! You have reached the maximum trust level."
-      leader_upgrade_message: "You have reached the Regular trust level! To become a Leader, you need to actively participate in community discussions and demonstrate leadership qualities. Leader status requires approval from 2/3 of current Leaders through a community vote."
       unmet_conditions: "Unmet Conditions"
       met_conditions: "Met Conditions"
       all_met: "Congratulations! You have met all requirements for the next trust level."
-      
-      # Basic requirements (all trust levels)
-      topics_entered: "Topics entered: %{count}/%{required}"
-      posts_read: "Posts read: %{count}/%{required}"
-      time_read: "Time read (minutes): %{count}/%{required}"
-      days_visited: "Days visited: %{count}/%{required}"
-      likes_received: "Likes received: %{count}/%{required}"
-      likes_given: "Likes given: %{count}/%{required}"
-      topic_reply_count: "Topics replied to: %{count}/%{required}"
-      
-      # Trust Level 3 requirements (last 100 days)
-      days_visited_100_days: "Days visited (last 100 days): %{count}/%{required}"
-      topics_replied_to_100_days: "Topics replied to (last 100 days): %{count}/%{required}"
-      topics_viewed_100_days: "Topics viewed (last 100 days): %{count}/%{required}"
-      posts_read_100_days: "Posts read (last 100 days): %{count}/%{required}"
-      likes_given_100_days: "Likes given (last 100 days): %{count}/%{required}"
-      likes_received_100_days: "Likes received (last 100 days): %{count}/%{required}"
-      likes_received_users_100_days: "Likes from unique users (last 100 days): %{count}/%{required}"
-      likes_received_days_100_days: "Days received likes (last 100 days): %{count}/%{required}"
-      
-      # Trust Level 3 requirements (all time)
-      topics_viewed_all_time: "Topics viewed (all time): %{count}/%{required}"
-      posts_read_all_time: "Posts read (all time): %{count}/%{required}"
-      max_flagged_posts: "Maximum flagged posts: %{count}/%{required}"
-      max_flagged_by_users: "Maximum users who flagged you: %{count}/%{required}"
-      
-      # Trust level names
-      names:
-        newuser: "New User"
-        basic: "Basic User"
-        member: "Member"
-        regular: "Regular"
-        leader: "Leader"
+      load_error: "Could not load your upgrade progress. Please try again later."

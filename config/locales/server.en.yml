@@ -1,9 +1,12 @@
 en:
+  site_settings:
+    upgrade_process_enabled: "Show an \"Upgrade Progress\" tab in the user menu with the user's progress towards the next trust level."
+
   upgrade_process:
     max_level_reached: "Congratulations! You have reached the maximum trust level (%{level})."
     leader_upgrade_message: "You have reached the Regular trust level! To become a Leader, you need to actively participate in community discussions and demonstrate leadership qualities. Leader status requires approval from 2/3 of current Leaders through a community vote."
-    
-    # Basic requirements (all trust levels)
+
+    # Basic requirements (TL1 and TL2)
     topics_entered: "Topics entered: %{count}/%{required}"
     posts_read: "Posts read: %{count}/%{required}"
     time_read: "Minutes read: %{count}/%{required}"
@@ -11,30 +14,30 @@ en:
     likes_received: "Likes received: %{count}/%{required}"
     likes_given: "Likes given: %{count}/%{required}"
     topic_reply_count: "Topics replied to: %{count}/%{required}"
-    
-    # User status requirements
+
+    # Account status requirements
     not_silenced: "Not silenced"
     not_suspended: "Not suspended"
     no_penalties: "No silences or suspensions in the last 6 months"
-    has_penalties: "Has penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended})"
-    has_penalties_with_time: "Has penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended}). Penalty record will expire in %{days} days"
-    
-    # Trust Level 3 requirements (last 100 days)
-    days_visited_100_days: "Days visited (last 100 days): %{count}/%{required}"
-    topics_replied_to_100_days: "Topics replied to (last 100 days): %{count}/%{required}"
-    topics_viewed_100_days: "Topics viewed (last 100 days): %{count}/%{required}"
-    posts_read_100_days: "Posts read (last 100 days): %{count}/%{required}"
-    likes_given_100_days: "Likes given (last 100 days): %{count}/%{required}"
-    likes_received_100_days: "Likes received (last 100 days): %{count}/%{required}"
-    likes_received_users_100_days: "Likes from unique users (last 100 days): %{count}/%{required}"
-    likes_received_days_100_days: "Days received likes (last 100 days): %{count}/%{required}"
-    
+    has_penalties: "Penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended})"
+    has_penalties_with_time: "Penalties in the last 6 months (silences: %{silenced}, suspensions: %{suspended}). The record expires in %{days} days"
+
+    # Trust Level 3 requirements (within the evaluation period)
+    days_visited_100_days: "Days visited (last %{period} days): %{count}/%{required}"
+    topics_replied_to_100_days: "Topics replied to (last %{period} days): %{count}/%{required}"
+    topics_viewed_100_days: "Topics viewed (last %{period} days): %{count}/%{required}"
+    posts_read_100_days: "Posts read (last %{period} days): %{count}/%{required}"
+    likes_given_100_days: "Likes given (last %{period} days): %{count}/%{required}"
+    likes_received_100_days: "Likes received (last %{period} days): %{count}/%{required}"
+    likes_received_users_100_days: "Likes from unique users (last %{period} days): %{count}/%{required}"
+    likes_received_days_100_days: "Days received likes (last %{period} days): %{count}/%{required}"
+
     # Trust Level 3 requirements (all time)
     topics_viewed_all_time: "Topics viewed (all time): %{count}/%{required}"
     posts_read_all_time: "Posts read (all time): %{count}/%{required}"
-    max_flagged_posts: "Maximum flagged posts: %{count}/%{required}"
-    max_flagged_by_users: "Maximum users who flagged you: %{count}/%{required}"
-    
+    max_flagged_posts: "Flagged posts (at most %{required}): %{count}"
+    max_flagged_by_users: "Users who flagged you (at most %{required}): %{count}"
+
     # Trust level names
     names:
       newuser: "New User"
@@ -43,4 +46,3 @@ en:
       regular: "Regular"
       leader: "Leader"
       unknown: "Unknown"
-      leader: "Leader"

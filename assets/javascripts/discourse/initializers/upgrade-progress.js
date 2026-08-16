@@ -1,26 +1,21 @@
-import { withPluginApi } from "discourse/lib/plugin-api";
 import { apiInitializer } from "discourse/lib/api";
+import { i18n } from "discourse-i18n";
 import UpgradeProgressPanel from "../components/upgrade-progress-panel";
 
-export default apiInitializer("0.11.1", (api) => {
-  if (api.registerUserMenuTab) {
-    api.registerUserMenuTab((UserMenuTab) => {
-      return class extends UserMenuTab {
-        get id() {
-          return "upgrade-progress";
-        }
-        get title() {
-          // Use i18n helper directly
-          return I18n.t("upgrade_process.title");
-        }
-        get panelComponent() {
-          return UpgradeProgressPanel;
-        }
-        get icon() {
-          return "arrow-up";
-        }
-      };
-    });
-  }
-});
+export default apiInitializer((api) => {
+  api.registerUserMenuTab((UserMenuTab) => {
+    return class extends UserMenuTab {
+      id = "upgrade-progress";
+      icon = "arrow-up";
+      panelComponent = UpgradeProgressPanel;
 
+      get title() {
+        return i18n("upgrade_process.title");
+      }
+
+      get shouldDisplay() {
+        return this.siteSettings.upgrade_process_enabled;
+      }
+    };
+  });
+});

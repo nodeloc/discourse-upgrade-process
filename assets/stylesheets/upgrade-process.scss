@@ -1,188 +1,91 @@
 // discourse-upgrade-process styles
 .upgrade-progress-panel {
-  padding: 1.5em;
-  margin: 1em 0;
-  max-width: 95%;
-  transition: all 0.3s ease;
-  
-  
-  h2 {
-    margin-top: 0;
-    color: var(--primary);
-    font-size: 1.5em;
-    font-weight: bold;
-    margin-bottom: 0.75em;
-    padding-bottom: 0.5em;
-    border-bottom: 2px solid var(--primary-low);
+  padding: 1em;
+
+  &__title {
+    margin: 0 0 0.5em;
+    font-size: var(--font-up-1);
   }
-  
-  h3 {
-    color: var(--tertiary);
-    font-size: 1.3em;
-    margin: 1em 0 0.75em;
-    font-weight: 600;
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 2em 0;
   }
-  
-  h4 {
-    font-size: 1.1em;
-    color: var(--primary-high);
-    margin: 1em 0 0.5em;
-    font-weight: 500;
+
+  &__error {
+    color: var(--danger);
+  }
+
+  &__bar {
+    height: 0.5em;
+    margin: 0.5em 0 1em;
+    border-radius: 4px;
+    background: var(--primary-very-low);
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--tertiary);
+    transition: width 0.5s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__section {
+    margin-top: 1em;
+  }
+
+  &__heading {
     display: flex;
     align-items: center;
-    
-    &:before {
-      content: "";
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      margin-right: 8px;
-      border-radius: 50%;
-    }
-    
-    &:nth-of-type(1):before {
-      background-color: var(--danger);
-    }
-    
-    &:nth-of-type(2):before {
-      background-color: var(--success);
-    }
-  }
-  
-  p {
-    margin-bottom: 1em;
-    color: var(--primary-medium);
-    line-height: 1.5;
-    
-    &.all-met {
-      color: var(--success);
-      font-weight: bold;
-      padding: 1em;
-      text-align: center;
-      background: var(--success-low);
-      border-radius: 6px;
-      margin: 1em 0;
-    }
-  }
-  
-  ul {
-    margin: 0.5em 0 1.5em 0;
-    padding-left: 1.5em;
-    list-style-type: none;
-  }
-  
-  li {
-    margin-bottom: 0.75em;
-    position: relative;
-    padding-left: 0.5em;
-    line-height: 1.4;
-    transition: transform 0.2s ease;
-    
-    &:hover {
-      transform: translateX(3px);
-    }
-  }
-  
-  // Different styling for met and unmet conditions
-  h4:nth-of-type(1) + ul li {
-    color: var(--danger-medium);
-    
-    &::before {
-      content: "•";
+    gap: 0.5em;
+    margin: 0 0 0.5em;
+    font-size: var(--font-0);
+
+    .--unmet & {
       color: var(--danger);
-      position: absolute;
-      left: -0.8em;
-      font-weight: bold;
     }
-  }
-  
-  h4:nth-of-type(2) + ul li {
-    color: var(--success);
-    
-    &::before {
-      content: "✓";
+
+    .--met & {
       color: var(--success);
-      position: absolute;
-      left: -1.2em;
-      font-weight: bold;
     }
   }
-  
-  // Loading state
-  .loading-spinner {
-    margin: 2em auto;
-    text-align: center;
-    color: var(--primary-medium);
-  }
-}
 
-// Add a progress bar for visual representation
-.upgrade-progress-bar {
-  background: var(--primary-very-low);
-  height: 8px;
-  border-radius: 4px;
-  margin: 1em 0 1.5em;
-  overflow: hidden;
-  position: relative;
-  
-  &:before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(90deg, 
-      rgba(255,255,255,0.1) 25%, 
-      rgba(255,255,255,0.2) 50%, 
-      rgba(255,255,255,0.1) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-  }
-  
-  .progress {
-    background: linear-gradient(90deg, var(--tertiary-low), var(--tertiary), var(--tertiary-high));
-    height: 100%;
-    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-    border-radius: 4px;
-    position: relative;
-    z-index: 1;
-  }
-}
+  &__list {
+    margin: 0;
+    padding-inline-start: 1.5em;
 
-@keyframes shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
-}
+    .--unmet & {
+      list-style-type: circle;
+    }
 
-// Media query for smaller screens
-@media (max-width: 767px) {
-  .upgrade-progress-panel {
+    .--met & {
+      list-style-type: "✓  ";
+    }
+
+    li {
+      margin-bottom: 0.25em;
+      line-height: var(--line-height-medium);
+    }
+  }
+
+  &__notice {
     padding: 1em;
-    
-    h2 {
-      font-size: 1.3em;
+    border-radius: 6px;
+    line-height: var(--line-height-large);
+
+    &.--success {
+      background: var(--success-low);
     }
-    
-    h3 {
-      font-size: 1.1em;
-    }
-    
-    h4 {
-      font-size: 1em;
+
+    &.--leader {
+      background: var(--tertiary-very-low);
+      border: 1px solid var(--tertiary-low);
     }
   }
-}
-
-// Leader upgrade message styling
-.leader-upgrade-message {
-  background: linear-gradient(135deg, var(--tertiary-low) 0%, var(--tertiary-very-low) 100%);
-  border: 2px solid var(--tertiary);
-  border-radius: 8px;
-  padding: 1.5em;
-  margin: 1em 0;
-  font-size: 1.05em;
-  line-height: 1.6;
-  color: var(--primary);
-  position: relative;
 }
