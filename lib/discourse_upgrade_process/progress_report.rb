@@ -27,6 +27,8 @@ module DiscourseUpgradeProcess
   #     met_count: Integer,
   #     max_level_reached: Boolean,
   #     leader_upgrade_needed: Boolean,
+  #     retention: Boolean,          # conditions describe keeping the current level
+  #     trust_level_locked: Boolean,
   #     message: String (only for the two special cases),
   #   }
   class ProgressReport
@@ -130,21 +132,29 @@ module DiscourseUpgradeProcess
 
     def as_json(*)
       if max_level_reached?
+        check_retention_requirements
+
         return(
           base_payload.merge(
             max_level_reached: true,
+            retention: true,
             message: I18n.t("upgrade_process.max_level_reached", level: current_level),
+            **conditions_payload,
           )
         )
       end
 
       if leader_upgrade_needed?
+        check_retention_requirements
+
         return(
           base_payload.merge(
             next_level: next_level,
             next_level_name: level_name(next_level),
             leader_upgrade_needed: true,
+            retention: true,
             message: I18n.t("upgrade_process.leader_upgrade_message"),
+            **conditions_payload,
           )
         )
       end
@@ -154,12 +164,7 @@ module DiscourseUpgradeProcess
       base_payload.merge(
         next_level: next_level,
         next_level_name: level_name(next_level),
-        evaluation_period: @evaluation_period,
-        conditions: @conditions,
-        met_conditions: @met,
-        unmet_conditions: @unmet,
-        total_conditions: @met.size + @unmet.size,
-        met_count: @met.size,
+        **conditions_payload,
       )
     end
 
@@ -180,9 +185,13 @@ module DiscourseUpgradeProcess
     end
 
     # Leader (TL4) is granted manually via community vote, so there is no
-    # checklist to show.
+    # upgrade checklist to show.
     def leader_upgrade_needed?
       current_level == 3
+    end
+
+    def trust_level_locked?
+      !user.manual_locked_trust_level.nil?
     end
 
     def level_name(level)
@@ -203,6 +212,19 @@ module DiscourseUpgradeProcess
         met_count: 0,
         max_level_reached: false,
         leader_upgrade_needed: false,
+        retention: false,
+        trust_level_locked: trust_level_locked?,
+      }
+    end
+
+    def conditions_payload
+      {
+        evaluation_period: @evaluation_period,
+        conditions: @conditions,
+        met_conditions: @met,
+        unmet_conditions: @unmet,
+        total_conditions: @met.size + @unmet.size,
+        met_count: @met.size,
       }
     end
 
@@ -217,6 +239,15 @@ module DiscourseUpgradeProcess
       when 3
         check_tl3_requirements
       end
+    end
+
+    # Regular (TL3) members are demoted once their activity drops, so they keep
+    # the dashboard: it is measured against the thresholds core demotes on, not
+    # the higher promotion ones. Leaders are never demoted automatically, the
+    # same numbers are shown to them as a reference.
+    def check_retention_requirements
+      check_account_status
+      check_tl3_requirements(retention: true)
     end
 
     # Silenced and suspended are reported as one requirement: they share a label
@@ -271,7 +302,7 @@ module DiscourseUpgradeProcess
       end
     end
 
-    def check_tl3_requirements
+    def check_tl3_requirements(retention: false)
       requirements = TrustLevel3Requirements.new(user)
       @evaluation_period = requirements.time_period
 
@@ -280,10 +311,18 @@ module DiscourseUpgradeProcess
       TL3_MINIMUMS.each do |definition|
         current = requirements.public_send(definition[:current])
         required = requirements.public_send(definition[:required])
+        group = definition[:key].end_with?("_all_time") ? ALL_TIME_GROUP : RECENT_GROUP
+
+        # Core allows a windowed stat to fall to 90% of the promotion threshold
+        # before demoting; all-time totals and the limits below get no margin.
+        if retention && group == RECENT_GROUP
+          required = (required * TrustLevel3Requirements::LOW_WATER_MARK).ceil
+        end
+
         record(
           current >= required,
           definition[:key],
-          group: definition[:key].end_with?("_all_time") ? ALL_TIME_GROUP : RECENT_GROUP,
+          group: group,
           value: current,
           target: required,
           comparison: "min",

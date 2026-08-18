@@ -58,6 +58,79 @@ export default class UpgradeProgressPanel extends Component {
     return this.totalCount > 0 && this.remainingCount === 0;
   }
 
+  // TL3/TL4 members have no upgrade checklist, the dashboard tracks the
+  // requirements for keeping their level instead.
+  get isRetention() {
+    return !!this.report?.retention;
+  }
+
+  get showDashboard() {
+    return this.conditions.length > 0;
+  }
+
+  get showNextLevel() {
+    return !this.isRetention && !!this.report?.next_level_name;
+  }
+
+  get showAllMetNotice() {
+    return this.allMet && !this.isRetention;
+  }
+
+  get dashboardTitle() {
+    return i18n(
+      this.report?.max_level_reached
+        ? "upgrade_process.current_stats_title"
+        : "upgrade_process.retention_title",
+      { level_name: this.report?.current_level_name }
+    );
+  }
+
+  get gaugeCaption() {
+    return i18n(
+      this.isRetention ? "upgrade_process.on_target" : "upgrade_process.overall"
+    );
+  }
+
+  // Leaders are not demoted and a locked trust level cannot drop either, so
+  // neither of them gets the "you may be demoted" warning.
+  get retentionNotice() {
+    if (this.report?.max_level_reached) {
+      return {
+        icon: "circle-info",
+        modifier: "--info",
+        text: i18n("upgrade_process.retention_reference", {
+          period: this.report?.evaluation_period ?? DEFAULT_EVALUATION_PERIOD,
+        }),
+      };
+    }
+
+    if (this.report?.trust_level_locked) {
+      return {
+        icon: "lock",
+        modifier: "--info",
+        text: i18n("upgrade_process.retention_locked"),
+      };
+    }
+
+    if (this.remainingCount > 0) {
+      return {
+        icon: "triangle-exclamation",
+        modifier: "--warning",
+        text: i18n("upgrade_process.retention_at_risk", {
+          count: this.remainingCount,
+        }),
+      };
+    }
+
+    return {
+      icon: "circle-check",
+      modifier: "--success",
+      text: i18n("upgrade_process.retention_all_met", {
+        level_name: this.report?.current_level_name,
+      }),
+    };
+  }
+
   get progressPercentage() {
     if (!this.totalCount) {
       return 0;
@@ -187,203 +260,216 @@ export default class UpgradeProgressPanel extends Component {
             @label="upgrade_process.retry"
           />
         </div>
-      {{else if this.report.max_level_reached}}
-        <div class="upgrade-progress-panel__notice --success">
-          {{dIcon "certificate"}}
-          <p>{{this.report.message}}</p>
-        </div>
-      {{else if this.report.leader_upgrade_needed}}
-        <h3 class="upgrade-progress-panel__title">
-          {{i18n
-            "upgrade_process.next_level"
-            level_name=this.report.next_level_name
-          }}
-        </h3>
-        <div
-          class="upgrade-progress-panel__bar"
-          role="progressbar"
-          aria-valuenow="100"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <div class="upgrade-progress-panel__fill" style="width: 100%;"></div>
-        </div>
-        <div class="upgrade-progress-panel__notice --leader">
-          {{dIcon "award"}}
-          <p>{{this.report.message}}</p>
-        </div>
       {{else}}
-        <header class="upgrade-progress-panel__header">
-          <div
-            class="upgrade-progress-panel__gauge"
-            role="progressbar"
-            aria-valuenow={{this.progressPercentage}}
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-label={{this.summaryText}}
-          >
-            <svg
-              class="upgrade-progress-panel__ring"
-              viewBox="0 0 120 120"
-              aria-hidden="true"
-            >
-              <circle
-                class="upgrade-progress-panel__ring-track"
-                cx="60"
-                cy="60"
-                r="52"
-              />
-              <circle
-                class="upgrade-progress-panel__ring-value"
-                cx="60"
-                cy="60"
-                r="52"
-                style={{this.ringStyle}}
-              />
-            </svg>
-            <div class="upgrade-progress-panel__gauge-readout">
-              <span class="upgrade-progress-panel__gauge-value">
-                {{this.progressPercentage}}<small>%</small>
-              </span>
-              <span class="upgrade-progress-panel__gauge-caption">
-                {{i18n "upgrade_process.overall"}}
-              </span>
-            </div>
-          </div>
-
-          <div class="upgrade-progress-panel__summary">
-            <div class="upgrade-progress-panel__levels">
-              <span class="upgrade-progress-panel__level --current">
-                {{this.report.current_level_name}}
-              </span>
-              {{dIcon "arrow-right" class="upgrade-progress-panel__level-arrow"}}
-              <span class="upgrade-progress-panel__level --next">
-                {{this.report.next_level_name}}
-              </span>
-            </div>
-
-            <div class="upgrade-progress-panel__counters">
-              <div class="upgrade-progress-panel__counter --met">
-                <span class="upgrade-progress-panel__counter-value">
-                  {{this.metCount}}
-                </span>
-                <span class="upgrade-progress-panel__counter-label">
-                  {{i18n "upgrade_process.met_conditions"}}
-                </span>
-              </div>
-              <div class="upgrade-progress-panel__counter --unmet">
-                <span class="upgrade-progress-panel__counter-value">
-                  {{this.remainingCount}}
-                </span>
-                <span class="upgrade-progress-panel__counter-label">
-                  {{i18n "upgrade_process.unmet_conditions"}}
-                </span>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {{#if this.allMet}}
+        {{#if this.report.max_level_reached}}
           <div class="upgrade-progress-panel__notice --success">
-            {{dIcon "circle-check"}}
-            <p>{{i18n "upgrade_process.all_met"}}</p>
+            {{dIcon "certificate"}}
+            <p>{{this.report.message}}</p>
+          </div>
+        {{else if this.report.leader_upgrade_needed}}
+          <h3 class="upgrade-progress-panel__title">
+            {{i18n
+              "upgrade_process.next_level"
+              level_name=this.report.next_level_name
+            }}
+          </h3>
+          <div class="upgrade-progress-panel__notice --leader">
+            {{dIcon "award"}}
+            <p>{{this.report.message}}</p>
           </div>
         {{/if}}
 
-        {{#each this.sections as |group|}}
-          <section class="upgrade-progress-panel__section">
-            <h4 class="upgrade-progress-panel__section-title">{{group.title}}</h4>
+        {{#if this.showDashboard}}
+          {{#if this.isRetention}}
+            <h3 class="upgrade-progress-panel__title">{{this.dashboardTitle}}</h3>
+            <div
+              class={{dConcatClass
+                "upgrade-progress-panel__notice"
+                this.retentionNotice.modifier
+              }}
+            >
+              {{dIcon this.retentionNotice.icon}}
+              <p>{{this.retentionNotice.text}}</p>
+            </div>
+          {{/if}}
 
-            {{#if group.statuses.length}}
-              {{! Not a ul/li: the user menu styles every ul inside
-                  .quick-access-panel as a vertical flex list and forces
-                  width: 100% onto its li elements, which stacks the rows }}
-              <div class="upgrade-progress-panel__statuses" role="list">
-                {{#each group.statuses as |status|}}
-                  <div
-                    class={{dConcatClass
-                      "upgrade-progress-panel__status"
-                      (if status.met "--met" "--unmet")
-                    }}
-                    role="listitem"
-                    title={{status.text}}
-                  >
-                    <span class="upgrade-progress-panel__status-icon">
-                      {{dIcon (if status.met "check" "xmark")}}
-                    </span>
-                    <span class="upgrade-progress-panel__status-body">
-                      <span class="upgrade-progress-panel__status-label">
-                        {{status.label}}
-                      </span>
-                      {{#if status.scope}}
-                        <span class="upgrade-progress-panel__status-detail">
-                          {{status.scope}}
-                        </span>
-                      {{/if}}
-                    </span>
-                  </div>
-                {{/each}}
+          <header class="upgrade-progress-panel__header">
+            <div
+              class="upgrade-progress-panel__gauge"
+              role="progressbar"
+              aria-valuenow={{this.progressPercentage}}
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label={{this.summaryText}}
+            >
+              <svg
+                class="upgrade-progress-panel__ring"
+                viewBox="0 0 120 120"
+                aria-hidden="true"
+              >
+                <circle
+                  class="upgrade-progress-panel__ring-track"
+                  cx="60"
+                  cy="60"
+                  r="52"
+                />
+                <circle
+                  class="upgrade-progress-panel__ring-value"
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  style={{this.ringStyle}}
+                />
+              </svg>
+              <div class="upgrade-progress-panel__gauge-readout">
+                <span class="upgrade-progress-panel__gauge-value">
+                  {{this.progressPercentage}}<small>%</small>
+                </span>
+                <span class="upgrade-progress-panel__gauge-caption">
+                  {{this.gaugeCaption}}
+                </span>
               </div>
-            {{/if}}
+            </div>
 
-            {{#if group.metrics.length}}
-              <div class="upgrade-progress-panel__grid">
-                {{#each group.metrics as |metric|}}
-                  <div
-                    class={{dConcatClass
-                      "upgrade-progress-panel__card"
-                      (if metric.met "--met" "--unmet")
-                      (if metric.isLimit "--limit")
-                    }}
-                    title={{metric.text}}
-                  >
-                    <div class="upgrade-progress-panel__card-head">
-                      <span class="upgrade-progress-panel__card-label">
-                        {{metric.label}}
-                      </span>
-                      {{dIcon
-                        (if metric.met "check" "xmark")
-                        class="upgrade-progress-panel__card-status"
-                      }}
-                    </div>
+            <div class="upgrade-progress-panel__summary">
+              <div class="upgrade-progress-panel__levels">
+                <span class="upgrade-progress-panel__level --current">
+                  {{this.report.current_level_name}}
+                </span>
+                {{#if this.showNextLevel}}
+                  {{dIcon
+                    "arrow-right"
+                    class="upgrade-progress-panel__level-arrow"
+                  }}
+                  <span class="upgrade-progress-panel__level --next">
+                    {{this.report.next_level_name}}
+                  </span>
+                {{/if}}
+              </div>
 
-                    <div class="upgrade-progress-panel__card-figures">
-                      <span class="upgrade-progress-panel__card-value">
-                        {{metric.value}}
-                      </span>
-                      <span class="upgrade-progress-panel__card-target">
-                        {{metric.targetLabel}}
-                      </span>
-                    </div>
+              <div class="upgrade-progress-panel__counters">
+                <div class="upgrade-progress-panel__counter --met">
+                  <span class="upgrade-progress-panel__counter-value">
+                    {{this.metCount}}
+                  </span>
+                  <span class="upgrade-progress-panel__counter-label">
+                    {{i18n "upgrade_process.met_conditions"}}
+                  </span>
+                </div>
+                <div class="upgrade-progress-panel__counter --unmet">
+                  <span class="upgrade-progress-panel__counter-value">
+                    {{this.remainingCount}}
+                  </span>
+                  <span class="upgrade-progress-panel__counter-label">
+                    {{i18n "upgrade_process.unmet_conditions"}}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </header>
 
+          {{#if this.showAllMetNotice}}
+            <div class="upgrade-progress-panel__notice --success">
+              {{dIcon "circle-check"}}
+              <p>{{i18n "upgrade_process.all_met"}}</p>
+            </div>
+          {{/if}}
+
+          {{#each this.sections as |group|}}
+            <section class="upgrade-progress-panel__section">
+              <h4 class="upgrade-progress-panel__section-title">{{group.title}}</h4>
+
+              {{#if group.statuses.length}}
+                {{! Not a ul/li: the user menu styles every ul inside
+                    .quick-access-panel as a vertical flex list and forces
+                    width: 100% onto its li elements, which stacks the rows }}
+                <div class="upgrade-progress-panel__statuses" role="list">
+                  {{#each group.statuses as |status|}}
                     <div
-                      class="upgrade-progress-panel__bar"
-                      role="progressbar"
-                      aria-valuenow={{metric.percentage}}
-                      aria-valuemin="0"
-                      aria-valuemax="100"
-                      aria-label={{metric.text}}
+                      class={{dConcatClass
+                        "upgrade-progress-panel__status"
+                        (if status.met "--met" "--unmet")
+                      }}
+                      role="listitem"
+                      title={{status.text}}
                     >
-                      <div
-                        class="upgrade-progress-panel__fill"
-                        style={{metric.barStyle}}
-                      ></div>
+                      <span class="upgrade-progress-panel__status-icon">
+                        {{dIcon (if status.met "check" "xmark")}}
+                      </span>
+                      <span class="upgrade-progress-panel__status-body">
+                        <span class="upgrade-progress-panel__status-label">
+                          {{status.label}}
+                        </span>
+                        {{#if status.scope}}
+                          <span class="upgrade-progress-panel__status-detail">
+                            {{status.scope}}
+                          </span>
+                        {{/if}}
+                      </span>
                     </div>
+                  {{/each}}
+                </div>
+              {{/if}}
 
-                    <div class="upgrade-progress-panel__card-foot">
-                      <span class="upgrade-progress-panel__card-hint">
-                        {{metric.hint}}
-                      </span>
-                      <span class="upgrade-progress-panel__card-percent">
-                        {{metric.percentage}}%
-                      </span>
+              {{#if group.metrics.length}}
+                <div class="upgrade-progress-panel__grid">
+                  {{#each group.metrics as |metric|}}
+                    <div
+                      class={{dConcatClass
+                        "upgrade-progress-panel__card"
+                        (if metric.met "--met" "--unmet")
+                        (if metric.isLimit "--limit")
+                      }}
+                      title={{metric.text}}
+                    >
+                      <div class="upgrade-progress-panel__card-head">
+                        <span class="upgrade-progress-panel__card-label">
+                          {{metric.label}}
+                        </span>
+                        {{dIcon
+                          (if metric.met "check" "xmark")
+                          class="upgrade-progress-panel__card-status"
+                        }}
+                      </div>
+
+                      <div class="upgrade-progress-panel__card-figures">
+                        <span class="upgrade-progress-panel__card-value">
+                          {{metric.value}}
+                        </span>
+                        <span class="upgrade-progress-panel__card-target">
+                          {{metric.targetLabel}}
+                        </span>
+                      </div>
+
+                      <div
+                        class="upgrade-progress-panel__bar"
+                        role="progressbar"
+                        aria-valuenow={{metric.percentage}}
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-label={{metric.text}}
+                      >
+                        <div
+                          class="upgrade-progress-panel__fill"
+                          style={{metric.barStyle}}
+                        ></div>
+                      </div>
+
+                      <div class="upgrade-progress-panel__card-foot">
+                        <span class="upgrade-progress-panel__card-hint">
+                          {{metric.hint}}
+                        </span>
+                        <span class="upgrade-progress-panel__card-percent">
+                          {{metric.percentage}}%
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                {{/each}}
-              </div>
-            {{/if}}
-          </section>
-        {{/each}}
+                  {{/each}}
+                </div>
+              {{/if}}
+            </section>
+          {{/each}}
+        {{/if}}
 
         <footer class="upgrade-progress-panel__footer">
           <DButton

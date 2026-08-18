@@ -6,6 +6,16 @@
   padding: 1em;
   font-size: var(--font-down-1);
 
+  // The user menu clips its panel body, so the dashboard has to scroll itself
+  // once it is taller than the menu (mobile and short viewports)
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-low-mid) transparent;
+
   &__title {
     margin: 0;
     font-size: var(--font-0);
@@ -390,6 +400,21 @@
     &.--success {
       background: var(--success-low);
       color: var(--success-hover);
+    }
+
+    &.--warning {
+      background: var(--danger-low);
+      color: var(--danger-hover);
+    }
+
+    &.--info {
+      border: 1px solid var(--primary-low);
+      background: var(--primary-very-low);
+      color: var(--primary-high);
+
+      .d-icon {
+        color: var(--primary-medium);
+      }
     }
 
     &.--leader {

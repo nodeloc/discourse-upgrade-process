@@ -54,7 +54,7 @@ en:
       likes_received: "Likes received"
       likes_given: "Likes given"
       topic_reply_count: "Topics replied to"
-      account_status: "Silenced or suspended"
+      account_status: "Not silenced or suspended"
       days_visited_100_days: "Days visited"
       topics_replied_to_100_days: "Topics replied to"
       topics_viewed_100_days: "Topics viewed"

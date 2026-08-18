@@ -54,7 +54,7 @@ zh_CN:
       likes_received: "收到的赞"
       likes_given: "送出的赞"
       topic_reply_count: "回复话题"
-      account_status: "禁言或封禁"
+      account_status: "未被禁言或封禁"
       days_visited_100_days: "访问天数"
       topics_replied_to_100_days: "回复话题"
       topics_viewed_100_days: "浏览话题"

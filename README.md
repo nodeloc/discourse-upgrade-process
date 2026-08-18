@@ -59,9 +59,17 @@ The plugin tracks all standard Discourse trust level requirements:
 - Requires approval from 2/3 of current Leaders
 - Manual promotion only
 
+#### Keeping Trust Level 3 (Regular and Leader)
+Regulars and Leaders have no upgrade checklist, but they keep the dashboard: it switches to the requirements for **keeping** the level, so a Regular can see at a glance whether their recent activity is about to cost them the level.
+
+- Measured against the thresholds Discourse actually demotes on: a windowed statistic may fall to 90% of the promotion threshold before it counts as lost, while all-time totals, flag limits and penalties get no margin
+- Warns when one or more requirements have dropped below those thresholds
+- Users whose trust level is locked are told they cannot be demoted automatically
+- Leaders are never demoted automatically, so the same numbers are shown to them as a reference
+
 ### Smart Status Messaging
-- **Max level reached**: Congratulatory message for users at the highest trust level
-- **Leader upgrade path**: Custom explanation for TL3 users about the voting process
+- **Max level reached**: Congratulatory message for users at the highest trust level, above their current activity
+- **Leader upgrade path**: Custom explanation for TL3 users about the voting process, above their retention dashboard
 - **Penalty tracking**: Shows remaining days until penalty records expire (6-month forgiveness period)
 - **All conditions met**: Special message when the user is ready for automatic promotion
 
@@ -163,7 +171,7 @@ GET /u/:username/upgrade-progress.json
   "conditions": [
     {
       "key": "account_status_ok",
-      "label": "Silenced or suspended",
+      "label": "Not silenced or suspended",
       "text": "Not currently silenced or suspended",
       "scope": "Currently",
       "group": "standing",
@@ -195,7 +203,9 @@ GET /u/:username/upgrade-progress.json
   "total_conditions": 9,
   "met_count": 5,
   "max_level_reached": false,
-  "leader_upgrade_needed": false
+  "leader_upgrade_needed": false,
+  "retention": false,
+  "trust_level_locked": false
 }
 ```
 
@@ -212,36 +222,34 @@ GET /u/:username/upgrade-progress.json
 
 `evaluation_period` is the TL3 evaluation window in days (`tl3_time_period`), `null` for other levels.
 
+`retention` is `true` when `conditions` describe the requirements for keeping the current trust level instead of reaching the next one (TL3 and TL4). `trust_level_locked` is `true` when the trust level was set manually, which rules out an automatic demotion.
+
 **Special Cases**:
 
-1. Max level reached (TL4):
+1. Max level reached (TL4) — the congratulatory message ships with the TL3 statistics as a reference:
 ```json
 {
   "next_level": null,
   "next_level_name": null,
-  "conditions": [],
-  "met_conditions": [],
-  "unmet_conditions": [],
-  "total_conditions": 0,
-  "met_count": 0,
+  "evaluation_period": 100,
+  "conditions": ["..."],
   "max_level_reached": true,
   "leader_upgrade_needed": false,
+  "retention": true,
   "message": "Congratulations! You have reached the maximum trust level (4)."
 }
 ```
 
-2. Leader upgrade needed (TL3 → TL4):
+2. Leader upgrade needed (TL3 → TL4) — the vote explanation ships with the requirements for keeping TL3:
 ```json
 {
   "next_level": 4,
   "next_level_name": "Leader",
-  "conditions": [],
-  "met_conditions": [],
-  "unmet_conditions": [],
-  "total_conditions": 0,
-  "met_count": 0,
+  "evaluation_period": 100,
+  "conditions": ["..."],
   "max_level_reached": false,
   "leader_upgrade_needed": true,
+  "retention": true,
   "message": "You have reached the Regular trust level! ..."
 }
 ```
@@ -258,6 +266,7 @@ GET /u/:username/upgrade-progress.json
    - Data-driven requirement definitions per trust level
    - TL1/TL2: compares `UserStat` columns against `SiteSetting` thresholds
    - TL3: delegates to Discourse core's `TrustLevel3Requirements` calculator
+   - TL3/TL4 members: same calculator, with the recent-activity thresholds lowered to core's demotion water mark (`LOW_WATER_MARK`)
    - Renders localized condition strings server-side and structured `conditions` for the dashboard
 
 3. **Frontend** (`upgrade-progress-panel` Glimmer component)

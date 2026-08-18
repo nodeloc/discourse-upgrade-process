@@ -100,7 +100,13 @@ RSpec.describe DiscourseUpgradeProcess::UpgradeProgressController do
       end
 
       it "reports silenced and suspended as a single requirement" do
-        user.update!(silenced_till: 10.years.from_now, suspended_till: 10.years.from_now)
+        # A suspended user is signed out, so the report is read by an admin
+        sign_in(Fabricate(:admin))
+        user.update!(
+          silenced_till: 10.years.from_now,
+          suspended_till: 10.years.from_now,
+          suspended_at: Time.zone.now,
+        )
 
         get "/u/#{user.username}/upgrade-progress.json"
 
@@ -154,6 +160,38 @@ RSpec.describe DiscourseUpgradeProcess::UpgradeProgressController do
         )
       end
 
+      it "keeps reporting the TL3 requirements for a TL3 user" do
+        SiteSetting.tl3_requires_days_visited = 50
+        user.update!(trust_level: 3)
+
+        get "/u/#{user.username}/upgrade-progress.json"
+
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["retention"]).to eq(true)
+        expect(response.parsed_body["trust_level_locked"]).to eq(false)
+        expect(response.parsed_body["evaluation_period"]).to eq(SiteSetting.tl3_time_period)
+        expect(response.parsed_body["total_conditions"]).to be > 0
+
+        conditions = response.parsed_body["conditions"]
+        expect(conditions.map { |c| c["group"] }.uniq).to contain_exactly(
+          "standing",
+          "recent",
+          "all_time",
+        )
+
+        # Demotion only kicks in below 90% of the promotion threshold
+        expect(conditions.find { |c| c["key"] == "days_visited_100_days" }["target"]).to eq(45)
+      end
+
+      it "reports a locked trust level" do
+        user.update!(trust_level: 3, manual_locked_trust_level: 3)
+
+        get "/u/#{user.username}/upgrade-progress.json"
+
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["trust_level_locked"]).to eq(true)
+      end
+
       it "returns max_level_reached for a TL4 user" do
         user.update!(trust_level: 4)
 
@@ -162,6 +200,18 @@ RSpec.describe DiscourseUpgradeProcess::UpgradeProgressController do
         expect(response.status).to eq(200)
         expect(response.parsed_body["max_level_reached"]).to eq(true)
         expect(response.parsed_body["message"]).to be_present
+      end
+
+      it "still reports activity for a TL4 user" do
+        user.update!(trust_level: 4)
+
+        get "/u/#{user.username}/upgrade-progress.json"
+
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["retention"]).to eq(true)
+        expect(response.parsed_body["next_level"]).to be_nil
+        expect(response.parsed_body["evaluation_period"]).to eq(SiteSetting.tl3_time_period)
+        expect(response.parsed_body["total_conditions"]).to be > 0
       end
     end
 
